@@ -52,6 +52,34 @@ Impedancja DE w środku ≈ 27−2j Ω przy 145 MHz.
 - kondensator szeregowy ok. **77 pF** – kondensator stały 56 pF (C0G/NP0 lub mikowy, ≥ 100 V) równolegle z trymerem 5–30 pF
 - model (Healey): SWR ≤ 1,3 w 144–146 MHz
 
+**Opcja: regulowany reflektor (stroiki ze śrub)**
+
+Symulacja reflektora o różnej długości (pozostałe wymiary bez zmian):
+
+| Reflektor | Zysk 145 MHz | F/B 144 / 145 / 146 MHz | Z DE przy 145 MHz |
+|---|---|---|---|
+| 985 mm | 8,54 dBi | 15,7 / 16,9 / 16,8 dB | 26−2j Ω |
+| 998 mm (wymiar podstawowy) | 8,55 dBi | 18,5 / 18,8 / 17,6 dB | 27−2j Ω |
+| 1010 mm | 8,52 dBi | 20,4 / 19,2 / 17,2 dB | 28−1j Ω |
+| 1020 mm | 8,48 dBi | 20,7 / 18,7 / 16,4 dB | 29−1j Ω |
+
+Wnioski:
+- 998 mm to praktycznie optimum dla tych rozstawów – wydłużanie reflektora ponad 1 m **nie zwiększa zysku** (zmiany ±0,05 dB).
+- Długość reflektora przesuwa w paśmie **maksimum F/B**: dłuższy → najlepsze tłumienie tyłu niżej (SSB/CW 144,0–144,4 MHz), krótszy → wyżej.
+- Impedancja zmienia się tylko o 1–2 Ω, więc dostrojony gamma match pozostaje dobry.
+- Wersja liczona bez limitu 1000 mm (R 1009 mm i inne rozstawy) dawała tylko ~0,1 dB więcej, ale gorszą impedancję (~20 Ω).
+
+Sens stroików: kompensacja wpływu dłoni operatora, korekta niedokładnego cięcia, ustawienie F/B pod wybrany fragment pasma.
+
+Wykonanie:
+- reflektor uciąć na **970 mm**, w oba końce wkręcić po śrubie **M4** → regulacja ok. 980–1030 mm (start: 998 mm, po ~14 mm śruby z każdej strony)
+- gwint w rurce: nitonakrętka M4 (otwór montażowy 6 mm – pasuje do wnętrza rurki Ø8 przy ściance ~1 mm; zmierzyć) lub wklejona tulejka z nakrętką
+- śrubę zabezpieczyć nakrętką kontrującą
+- stroić na maksimum tłumienia tyłu (słaby sygnał odbierany tyłem anteny), z anteną trzymaną jak w użyciu
+- alternatywa: rozcięty koniec rurki + wsuwany pręt Ø6 + opaska zaciskowa
+
+Na 70 cm stroiki nie są potrzebne – reflektor 336 mm ma zapas materiału.
+
 Na 2 m dłoń operatora jest bliżej reflektora (w długościach fali) niż na 70 cm – stroić z anteną trzymaną tak jak w użyciu.
 
 ## Strojenie gamma (obie wersje)

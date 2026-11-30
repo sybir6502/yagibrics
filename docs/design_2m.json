@@ -26,5 +26,15 @@
   "rod_length_mm": 230,
   "strap_from_feed_mm": 170,
   "C_pF": 77
+ },
+ "reflector_tuning_option": {
+  "tube_cut_mm": 970,
+  "screws": "M4 w oba końce (nitonakrętki M4) + nakrętki kontrujące",
+  "adjust_range_mm": [
+   980,
+   1030
+  ],
+  "start_mm": 998,
+  "note": "długość reflektora przesuwa maksimum F/B w paśmie, zysk praktycznie bez zmian"
  }
 }
