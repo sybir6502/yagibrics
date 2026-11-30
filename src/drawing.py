@@ -6,13 +6,13 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 from mom import build, solve
 from gamma import gamma_in
-from parts import element_clip, gamma_box, shorting_bar, gamma_lid
+from parts import element_clip, gamma_box, shorting_bar, gamma_lid, handle, HANDLE_SOCKET
 from sections import section
 
 names = ['R', 'DE', 'D1', 'D2', 'D3', 'D4']
-xb = np.array([20, 158, 294, 508, 751, 947])
-L = np.array([337, 317, 297, 287, 287, 278])
-S = 22.0; LG = 97.0; CG = 15.1
+xb = np.array([75, 211, 346, 560, 793, 985])
+L = np.array([336, 316, 297, 288, 288, 278])
+S = 22.0; LG = 118.0; CG = 19.2
 
 g = build(xb / 1000, L / 1000, 0.00399, 0.010)
 fs = np.arange(428, 442.1, 1.0)
@@ -33,17 +33,19 @@ with PdfPages(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'do
                  fontsize=13, weight='bold')
     ax = fig.add_axes([0.04, 0.50, 0.92, 0.40])
     ax.plot([0, 1000], [0, 0], color='#888', lw=6, solid_capstyle='butt')
+    ax.add_patch(plt.Rectangle((HANDLE_SOCKET - 165, -15), 165, 30, fc='#f5cba7', ec='k', zorder=3))
+    ax.text(HANDLE_SOCKET - 82, 0, 'rękojeść', ha='center', va='center', fontsize=8, zorder=4)
     for n, x, l in zip(names, xb, L):
         ax.plot([x, x], [-l / 2, l / 2], color='#c0392b' if n == 'DE' else '#2c3e50', lw=3)
         ax.text(x, l / 2 + 12, f'{n}\n{l} mm', ha='center', va='bottom', fontsize=9)
         ax.text(x, -l / 2 - 14, f'{x}', ha='center', va='top', fontsize=9, color='#555')
     # gamma
-    ax.plot([xb[1] + S * 1.0] * 2, [15, 15 + 130], color='#e67e22', lw=2)
+    ax.plot([xb[1] + S * 1.0] * 2, [15, 15 + 160], color='#e67e22', lw=2)
     ax.annotate('pręt gamma', (xb[1] + S, 100), (xb[1] + 70, 150), fontsize=8,
                 arrowprops=dict(arrowstyle='->', lw=0.6))
-    ax.text(500, -225, 'pozycje [mm] mierzone od tylnego końca bomu   ·   elementy izolowane, ~9 mm nad bomem (bez korekcji na bom)',
+    ax.text(500, -225, 'pozycje [mm] od tylnego końca bomu (0–60 mm siedzi w rękojeści)   ·   elementy izolowane, ~9 mm nad bomem (bez korekcji na bom)',
             ha='center', fontsize=9)
-    ax.set_xlim(-30, 1030); ax.set_ylim(-240, 230); ax.axis('off')
+    ax.set_xlim(-120, 1030); ax.set_ylim(-240, 230); ax.axis('off')
     # tabela
     ax2 = fig.add_axes([0.04, 0.05, 0.40, 0.38]); ax2.axis('off')
     rows = [[n, f'{l}', f'{x}', f'{x - xb[0]}', f'{(x - xb[i - 1]) if i else "–"}']
@@ -54,7 +56,7 @@ with PdfPages(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'do
     ax2.text(0, 0.18, f'Suma długości elementów: {L.sum()} mm (z 2000 mm rurki zostaje ~{2000 - L.sum()} mm na pręt gamma)\n'
              f'Model MoM (435 MHz): Z elementu zasilanego ≈ {Z435.real:.0f}{Z435.imag:+.0f}j Ω\n'
              f'Gamma: rozstaw osi {S:.0f} mm, pręt Ø8 mm, zwora ≈ {LG:.0f} mm od punktu zasilania,\n'
-             f'C ≈ {CG:.0f} pF (trymer 3–20 pF lub podobny)',
+             f'C ≈ {CG:.0f} pF (trymer 5–30 pF lub podobny)',
              fontsize=9, va='top', transform=ax2.transAxes)
     ax3 = fig.add_axes([0.53, 0.08, 0.42, 0.33])
     ax3.plot(fs, G, 'o-', color='#2c3e50', ms=3, label='zysk [dBi]')
@@ -86,13 +88,13 @@ with PdfPages(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'do
     ax = fig.add_axes([0.05, 0.08, 0.55, 0.82])
     ax.add_patch(plt.Rectangle((-5, -40), 10, 30, color='#bbb')); ax.text(0, -45, 'bom', ha='center', va='top')
     ax.add_patch(plt.Rectangle((-8, -13), 16, 26, fc='#f5cba7', ec='k')); ax.text(-10, 0, 'uchwyt\nelementu', ha='right', va='center', fontsize=8)
-    ax.plot([0, 0], [-158, 158], color='#c0392b', lw=8, alpha=.6); ax.text(3, 158, 'DE (317 mm)', fontsize=8)
+    ax.plot([0, 0], [-158, 200], color='#c0392b', lw=8, alpha=.6); ax.text(3, 158, 'DE (316 mm)', fontsize=8)
     cx0, cx1, cy0, cy1 = info['cav']
     ax.add_patch(plt.Rectangle((info['xl'], 15), info['xl'] * -1 + S + 5.9, info['L'], fc='#f5cba7', ec='k'))
     ax.add_patch(plt.Rectangle((cx0, 15 + cy0), cx1 - cx0, cy1 - cy0, fc='white', ec='k'))
     bx, by = info['bnc']
     ax.add_patch(plt.Circle((bx, 15 + by), 4.85, fc='#ddd', ec='k')); ax.text(bx, 15 + by, 'BNC', ha='center', va='center', fontsize=7)
-    ax.plot([S, S], [15, 145], color='#e67e22', lw=8, alpha=.7); ax.text(S + 4, 145, 'pręt gamma Ø8\n(~130 mm)', fontsize=8)
+    ax.plot([S, S], [15, 175], color='#e67e22', lw=8, alpha=.7); ax.text(S + 4, 175, 'pręt gamma Ø8\n(~160 mm)', fontsize=8)
     ax.add_patch(plt.Rectangle((-5.9, 15 + 10 + LG - 6), S + 11.8, 12, fc='#aed6f1', ec='k'))
     ax.text(S + 8, 15 + 10 + LG, 'zwora (blaszka + M3)\nprzesuwna', fontsize=8, va='center')
     for xx in (0, S):
@@ -101,19 +103,19 @@ with PdfPages(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'do
     ax.text(S + 17, 25 + LG / 2, f'≈{LG:.0f} mm\n(strojenie)', fontsize=8, va='center')
     ax.annotate('', (-40, 0), (-40, 15), arrowprops=dict(arrowstyle='<->')); ax.text(-42, 7, '15', ha='right', fontsize=8)
     ax.text(-40, 60, 'śruby M3 przez\nrurki (+ końcówki\noczkowe)', fontsize=8, ha='left')
-    ax.set_aspect('equal'); ax.set_xlim(-70, 75); ax.set_ylim(-50, 175); ax.grid(alpha=.2)
+    ax.set_aspect('equal'); ax.set_xlim(-70, 75); ax.set_ylim(-50, 200); ax.grid(alpha=.2)
     tx = fig.add_axes([0.62, 0.08, 0.36, 0.82]); tx.axis('off')
     txt = ('Połączenia elektryczne\n'
            '1. Gniazdo BNC przykręcone w dnie wnęki (otwór D 9,7/8,9 mm).\n'
            '   Pod nakrętkę – końcówka oczkowa (masa).\n'
            '2. Masa: krótki przewód z końcówki do śruby M3\n'
            '   przechodzącej przez DE (końcówka oczkowa na rurce).\n'
-           '3. Środek BNC → trymer (3–20 pF) → przewód przez wycięcie\n'
+           '3. Środek BNC → trymer (5–30 pF) → przewód przez wycięcie\n'
            '   w rancie, ponad DE → końcówka na śrubie M3 pręta gamma.\n'
            '4. Zwora: blaszka Al/Cu/mosiądz ok. 12×44 mm, 0,5–1 mm,\n'
            '   otwór Ø3,3 na środku; śruba M3 dociska ją do obu rurek.\n\n'
            'Strojenie (analizator / SWR-metr)\n'
-           '• start: zwora ~97 mm od śrub M3, trymer w połowie\n'
+           '• start: zwora ~118 mm od śrub M3, trymer w połowie\n'
            '• przesuwaj zworę na min. części rzeczywistej (R≈50 Ω),\n'
            '  trymerem kasuj reaktancję; powtórz 2–3 razy\n'
            '• zwora dalej od środka → R rośnie\n'
@@ -125,5 +127,16 @@ with PdfPages(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'do
            '• luz pasowania w parts.py: BORE_D, SNAP_W, FIT_W\n\n'
            'Moc: trymer foliowy/ceramiczny – do ok. 50 W.')
     tx.text(0, 1, txt, va='top', fontsize=9.5, family='DejaVu Sans')
+    pdf.savefig(fig); plt.close(fig)
+    fig, axs = plt.subplots(1, 4, figsize=(11.69, 8.27), gridspec_kw=dict(width_ratios=[1, 1, 1.3, 1.3]))
+    fig.suptitle('Rękojeść na tylny koniec bomu – przekroje [mm]', fontsize=13, weight='bold')
+    hd = handle()
+    section(axs[0], hd, 'x', 0.0, title='przekrój x=0 (rozcięcie)')
+    section(axs[1], hd, 'x', 9.0, title='przekrój przez śruby M3')
+    section(axs[2], hd, 'z', H_CL := 165 - 12, title='zacisk – przekrój poprzeczny')
+    section(axs[3], hd, 'z', 5.0, title='głowica – kanał kabla i smycz')
+    fig.text(0.05, 0.04, f'Bom wsuwa się na {HANDLE_SOCKET:.0f} mm; zacisk 2 × M3×16 z nakrętkami (bez wiercenia bomu).\n'
+             'Kabel biegnie wewnątrz profilu C i wychodzi osiowym kanałem Ø6,5 mm przez głowicę. '
+             'Druk pionowo, głowicą do stołu, bez podpór.', fontsize=9)
     pdf.savefig(fig); plt.close(fig)
 print('ok', np.round(SWR, 2))

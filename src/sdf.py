@@ -113,3 +113,12 @@ def write_stl(fname, v, f):
         fh.write(b'binary STL'.ljust(80, b' '))
         fh.write(np.uint32(len(f)).tobytes())
         fh.write(data.tobytes())
+
+
+def revolve_z(rfunc, z0, z1, rmax):
+    """bryła obrotowa wokół osi z o promieniu r(z) (przybliżona SDF), z0..z1"""
+    def f(p):
+        d = np.sqrt(p[..., 0]**2 + p[..., 1]**2) - rfunc(p[..., 2])
+        e = np.abs(p[..., 2] - (z0 + z1) / 2) - (z1 - z0) / 2
+        return np.minimum(np.maximum(d, e), 0) + np.sqrt(np.maximum(d, 0)**2 + np.maximum(e, 0)**2)
+    return S(f, [-rmax, -rmax, z0], [rmax, rmax, z1])
