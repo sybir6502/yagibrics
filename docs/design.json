@@ -2,19 +2,19 @@
  "f_MHz": 435,
  "element_d_mm": 7.98,
  "positions_mm_from_boom_rear": [
-  20,
-  158,
-  294,
-  508,
-  751,
-  947
+  75,
+  211,
+  346,
+  560,
+  793,
+  985
  ],
  "lengths_mm": [
-  337,
-  317,
+  336,
+  316,
   297,
-  287,
-  287,
+  288,
+  288,
   278
  ],
  "names": [
@@ -25,10 +25,15 @@
   "D3",
   "D4"
  ],
+ "handle": {
+  "socket_depth_mm": 60,
+  "length_mm": 165
+ },
  "gamma": {
   "spacing_mm": 22,
   "rod_d_mm": 7.98,
-  "strap_from_feed_mm": 97,
-  "C_pF": 15
+  "rod_length_mm": 160,
+  "strap_from_feed_mm": 118,
+  "C_pF": 19
  }
 }

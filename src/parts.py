@@ -2,7 +2,7 @@
 Układ: x - wzdłuż bomu, y - wzdłuż elementu, z - do góry. Wymiary w mm."""
 import sys, json
 import numpy as np
-from sdf import box, cyl, extrude, hexagon, to_stl
+from sdf import box, cyl, extrude, hexagon, to_stl, revolve_z
 
 # ---------- parametry wspólne ----------
 TUBE_D = 7.98      # średnica rurki elementów
@@ -133,6 +133,55 @@ def shorting_bar(S=22.0):
     return s
 
 
+# ---------- 4. rękojeść na tylny koniec bomu ----------
+HANDLE_SOCKET = 60.0   # głębokość gniazda na bom
+CABLE_D = 6.5          # kanał na kabel (RG-58 ~5 mm, RG-174 ~2,8 mm)
+
+
+def handle():
+    """Rękojeść osiowa: bom wsuwa się od góry (z=H) na głębokość HANDLE_SOCKET.
+    Gniazdo rozcięte z jednej strony i ściskane dwiema śrubami M3 (bez wiercenia bomu).
+    Kabel wychodzi z profilu C do kanału w osi i dołem przez głowicę."""
+    H = 165.0
+    zs = H - HANDLE_SOCKET
+
+    def r(z):
+        z = np.asarray(z, float)
+        rr = np.full(z.shape, 15.0)
+        # głowica (pommel) z fazą 45° ku górze
+        rr = np.where(z < 10, 19.0, rr)
+        rr = np.where((z >= 10) & (z < 14), 19.0 - (z - 10), rr)
+        # część chwytna: lekka beczka + 4 płytkie wgłębienia na palce
+        g = (z >= 14) & (z < zs)
+        t = (z - 14) / (zs - 14)
+        grip = 15.0 + 1.2 * np.sin(np.pi * t) - 0.9 * np.maximum(0, np.sin(np.pi * 4 * t)) ** 2
+        rr = np.where(g, grip, rr)
+        # faza wejściowa u góry
+        rr = np.where(z > H - 3, 15.0 - (z - (H - 3)), rr)
+        # zaokrąglenie dolnej krawędzi głowicy
+        rr = np.where(z < 2, 17.0 + z, rr)
+        return rr
+
+    s = revolve_z(r, 0, H, 19.5)
+    w = (BOOM_W + FIT_W) / 2
+    h = (BOOM_H + FIT_W) / 2
+    s = s - box(-w, w, -h, h, zs, H + 1)
+    s = s - extrude('z', [(-w - 1, -h), (-w, -h - 1), (w, -h - 1), (w + 1, -h), (w + 1, h), (w, h + 1),
+                          (-w, h + 1), (-w - 1, h)], H - 1.2, H + 1)        # faza wejścia gniazda
+    # kanał na kabel w osi + wyjście z fazą od dołu
+    s = s - cyl('z', (0, 0), CABLE_D / 2, -1, zs + 0.5)
+    s = s - revolve_z(lambda z: CABLE_D / 2 + 1.5 - np.asarray(z), -1, 1.5, 6)
+    # rozcięcie zacisku (strona +y) i dwie śruby M3 w poprzek rozcięcia (oś x)
+    s = s - box(-0.9, 0.9, 0, 20, zs - 5, H + 1)
+    for zb in (zs + 12, H - 12):
+        s = s - cyl('x', (9.0, zb), M3 / 2, -20, 20)
+        s = s - cyl('x', (9.0, zb), 3.0, 6.0, 20)                     # łeb śruby
+        s = s - extrude('x', [(9.0 + px, zb + py) for px, py in hexagon(NUT_AF)], -20, -6.0)  # nakrętka
+    # otwór na smycz w głowicy
+    s = s - cyl('y', (11.5, 5.0), 2.0, -25, 25)
+    return s
+
+
 if __name__ == '__main__':
     S = float(sys.argv[1]) if len(sys.argv) > 1 else 22.0
     res = 0.12
@@ -141,5 +190,6 @@ if __name__ == '__main__':
     to_stl(gb, 'gamma_obudowa.stl', res)
     to_stl(gamma_lid(info), 'gamma_pokrywka.stl', res)
     to_stl(shorting_bar(S), 'gamma_zwora.stl', res)
+    to_stl(handle(), 'rekojesc.stl', res)
     json.dump(info, open('gamma_info.json', 'w'), indent=1)
     print(info)
