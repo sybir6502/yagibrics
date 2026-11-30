@@ -1,0 +1,30 @@
+{
+ "f_MHz": 145,
+ "element_d_mm": 7.98,
+ "positions_mm_from_boom_rear": [
+  75,
+  531,
+  893
+ ],
+ "lengths_mm": [
+  998,
+  962,
+  903
+ ],
+ "names": [
+  "R",
+  "DE",
+  "D1"
+ ],
+ "handle": {
+  "socket_depth_mm": 60,
+  "length_mm": 165
+ },
+ "gamma": {
+  "spacing_mm": 40,
+  "rod_d_mm": 7.98,
+  "rod_length_mm": 230,
+  "strap_from_feed_mm": 170,
+  "C_pF": 77
+ }
+}

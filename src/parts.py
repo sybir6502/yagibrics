@@ -183,13 +183,13 @@ def handle():
 
 
 if __name__ == '__main__':
-    S = float(sys.argv[1]) if len(sys.argv) > 1 else 22.0
-    res = 0.12
+    # python3 parts.py            -> wszystkie części do bieżącego katalogu
+    # rozstaw gamma: 70 cm = 22 mm, 2 m = 40 mm
+    res = 0.15
     to_stl(element_clip(), 'uchwyt_elementu.stl', res)
-    gb, info = gamma_box(S)
-    to_stl(gb, 'gamma_obudowa.stl', res)
+    to_stl(handle(), 'rekojesc.stl', 0.3)
+    for band, S, r in (('70cm', 22.0, 0.18), ('2m', 40.0, 0.2)):
+        gb, info = gamma_box(S)
+        to_stl(gb, f'gamma_obudowa_{band}.stl', r)
+        to_stl(shorting_bar(S), f'gamma_zwora_{band}.stl', res)
     to_stl(gamma_lid(info), 'gamma_pokrywka.stl', res)
-    to_stl(shorting_bar(S), 'gamma_zwora.stl', res)
-    to_stl(handle(), 'rekojesc.stl', res)
-    json.dump(info, open('gamma_info.json', 'w'), indent=1)
-    print(info)

@@ -16,7 +16,7 @@ def gamma_in(ZA, f, l, s, d1, d2):
 
 
 def design(ZA, f, s, d1, d2, R0=50.0):
-    ls = np.linspace(0.005, 0.15, 3000)
+    ls = np.linspace(0.005, 0.6, 6000)
     zs = np.array([gamma_in(ZA, f, l, s, d1, d2)[0] for l in ls])
     i = np.argmin(abs(zs.real - R0))
     l = ls[i]; Zg = zs[i]
