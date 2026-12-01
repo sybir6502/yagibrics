@@ -133,6 +133,62 @@ def shorting_bar(S=22.0):
     return s
 
 
+# ---------- 2b. uchwyt DE + gamma match na 23 cm ----------
+def gamma_mount_23(S=12.0):
+    """Na 23 cm punkt zasilania musi być blisko środka elementu, a elementy stoją gęsto,
+    więc obudowa gamma jest jednocześnie uchwytem elementu zasilanego na bomie.
+    Układ jak w element_clip(): x wzdłuż bomu, y wzdłuż elementu, z=0 góra bomu.
+    DE w (x=0, z=ZC), pręt gamma w (x=-S, z=ZC) od y=Y_ROD. Wnęka z BNC obok bomu (y>0),
+    otwarta od czoła (y=YE), zamykana pokrywką."""
+    ZC = 9.0
+    YE = 29.0                    # koniec obudowy wzdłuż elementu (od osi bomu)
+    Y_ROD = 8.5                  # początek pręta gamma
+    YB = 12.5                    # śruby M3 (punkt zasilania)
+    yi = (BOOM_W + FIT_W) / 2
+    yo = yi + WALL
+    hc = BOOM_H + 0.15
+    zl = -hc - 1.6
+    x0, x1 = -S - 6.4, 6.4
+    # siodło na bom (jak w uchwycie), wydłużone wzdłuż bomu
+    outer = extrude('x', [(-yo, zl), (yo, zl), (yo, ZC), (-13, ZC), (-13, 0), (-yo, -(13 - yo))], x0, x1)
+    inner = extrude('x', [(-yi, zl - 1), (yi, zl - 1), (yi, zl), (yi - LIP, zl + 1.2),
+                          (yi - LIP, -hc), (yi, -hc), (yi, 0), (-yi, 0), (-yi, -hc),
+                          (-yi + LIP, -hc), (-yi + LIP, zl + 1.2), (-yi, zl)], x0 - 1, x1 + 1)
+    top = box(x0, x1, -13, YE, 0, ZC + TOP_CUT)
+    side = box(x0, x1, yo - 0.01, YE, zl, ZC)          # bryła wnęki obok bomu
+    s = outer | top | side
+    s = s - inner
+    # kanały U na DE (cała długość) i pręt gamma (od Y_ROD)
+    s = s - cradle_cut(0, ZC, -14, YE + 1, BORE_D)
+    s = s - cyl('y', (-S, ZC), BORE_D / 2, Y_ROD, YE + 1) - box(-S - BORE_D / 2, -S + BORE_D / 2, Y_ROD, YE + 1, ZC, ZC + 10)
+    # wnęka (otwarta od czoła y=YE)
+    cz0, cz1 = zl + 2.4, ZC - BORE_D / 2 - 1.6
+    cav = (-S - 4.0, 4.0, yo + 1.6, YE + 1)
+    s = s - box(cav[0], cav[1], cav[2], cav[3], cz0, cz1)
+    # śruby M3 pionowo przez DE i pręt do wnęki (nakrętki + końcówki oczkowe we wnęce)
+    for xb in (0.0, -S):
+        s = s - cyl('z', (xb, YB), M3 / 2, cz1 - 1, ZC + 10)
+    # otwór D pod BNC w dnie wnęki
+    bx, by = -S / 2, YE - 9.0
+    s = s - (cyl('z', (bx, by), BNC_D / 2, zl - 1, cz0 + 1) &
+             box(bx - 6, bx + 6, by - BNC_D / 2, by - BNC_D / 2 + BNC_FLAT, zl - 1, cz0 + 1))
+    s = s - cyl('z', (cav[0] + 2, YE - 2.5), 1.0, zl - 1, cz0 + 1)       # odwodnienie
+    # opcjonalny otwór poprzeczny M3 przez bom (jak w uchwycie)
+    s = s - cyl('y', (-S / 2, -BOOM_H / 2), M3 / 2, -20, 0)
+    info = dict(S=S, YE=YE, Y_ROD=Y_ROD, YB=YB, cav=(cav[0], cav[1], cz0, cz1), bnc=(bx, by), zl=zl, ZC=ZC)
+    return s, info
+
+
+def gamma_lid_23(info):
+    """pokrywka czoła wnęki (wciskana od strony y=YE)"""
+    cx0, cx1, cz0, cz1 = info['cav']
+    c = 0.2
+    plate = box(cx0 - 2.4, cx1 + 2.4, 0, 1.6, cz0 - 2.4, cz1 + 1.6)
+    plug = box(cx0 + c, cx1 - c, -2.0, 0.01, cz0 + c, cz1 - c) - \
+        box(cx0 + c + 1.2, cx1 - c - 1.2, -3, 0.02, cz0 + c + 1.2, cz1 - c - 1.2)
+    return plate | plug
+
+
 # ---------- 4. rękojeść na tylny koniec bomu ----------
 HANDLE_SOCKET = 60.0   # głębokość gniazda na bom
 CABLE_D = 6.5          # kanał na kabel (RG-58 ~5 mm, RG-174 ~2,8 mm)
@@ -193,3 +249,6 @@ if __name__ == '__main__':
         to_stl(gb, f'gamma_obudowa_{band}.stl', r)
         to_stl(shorting_bar(S), f'gamma_zwora_{band}.stl', res)
     to_stl(gamma_lid(info), 'gamma_pokrywka.stl', res)
+    gm, info23 = gamma_mount_23()
+    to_stl(gm, 'gamma_uchwyt_DE_23cm.stl', res)
+    to_stl(gamma_lid_23(info23), 'gamma_pokrywka_23cm.stl', res)

@@ -1,0 +1,70 @@
+{
+ "f_MHz": 1296,
+ "element_d_mm": 7.98,
+ "positions_mm_from_boom_rear": [
+  75,
+  105,
+  128.5,
+  166,
+  211,
+  263.5,
+  322,
+  384.5,
+  450.5,
+  519.5,
+  592,
+  667,
+  745.5,
+  826.5,
+  908
+ ],
+ "lengths_mm": [
+  112,
+  103,
+  94.5,
+  91,
+  89,
+  87.5,
+  86.5,
+  85.5,
+  84.5,
+  84,
+  83.5,
+  83,
+  82.5,
+  82,
+  81.5
+ ],
+ "names": [
+  "R",
+  "DE",
+  "D1",
+  "D2",
+  "D3",
+  "D4",
+  "D5",
+  "D6",
+  "D7",
+  "D8",
+  "D9",
+  "D10",
+  "D11",
+  "D12",
+  "D13"
+ ],
+ "handle": {
+  "socket_depth_mm": 60,
+  "length_mm": 165
+ },
+ "gamma": {
+  "spacing_mm": 12,
+  "rod_d_mm": 7.98,
+  "rod_length_mm": 37,
+  "rod_start_mm_from_boom_axis": 8.5,
+  "feed_bolts_mm_from_boom_axis": 12.5,
+  "strap_from_feed_mm": 22,
+  "C_pF": 5.1,
+  "strap": "metalowa płytka ~24x12x5 mm, 2 otwory Ø8,0 w rozstawie 12 mm, 2 śruby M3 bez łba"
+ },
+ "tolerance_mm": 0.5
+}
