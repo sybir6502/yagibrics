@@ -35,6 +35,8 @@ Impedancja DE w środku ≈ 27+6j Ω przy 435 MHz.
 - kondensator szeregowy ok. **19 pF** – trymer 5–30 pF
 - model (Healey): SWR ≤ 1,25 w 430–438 MHz, ~1,4 przy 440 MHz
 
+Szczegółowy montaż, schemat połączeń z gniazdem BNC i analiza doboru kondensatora (również wariant bez kondensatora): [docs/gamma_70cm_montaz.md](docs/gamma_70cm_montaz.md).
+
 ## Wersja 2 m – 3 elementy
 
 | Element | Długość [mm] | Pozycja od tylnego końca bomu [mm] | Odstęp [mm] |
@@ -157,6 +159,7 @@ trymer 5–30 pF (+ kondensator 56 pF dla wersji 2 m) lub 0,5–6 pF dla 23 cm.
 ## Dokumentacja (`docs/`)
 
 - `yagi70_rysunek.pdf`, `yagi2m_rysunek.pdf`, `yagi23_rysunek.pdf` – rysunek wymiarowy, wykresy symulacji, przekroje części, montaż i strojenie gamma, rękojeść
+- `gamma_70cm_montaz.md` (+ `img/`) – rysunek montażowy i schemat gamma 70 cm, dobór kondensatora
 - `design_70cm.json`, `design_2m.json`, `design_23cm.json` – wymiary w formie danych
 
 ## Skrypty (`src/`)
